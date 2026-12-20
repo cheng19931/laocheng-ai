@@ -1,0 +1,193 @@
+{
+ "name": "老程讲 AI · 四张花单里的重复和改量",
+ "active": false,
+ "nodes": [
+  {
+   "id": "93cdfa2d-ccda-5f8b-85fa-09c57c56772c",
+   "name": "点击开始",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "parameters": {},
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "1e1920a7-d420-50c4-beb3-3976ebec9cb2",
+   "name": "四行花单",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "parameters": {
+    "mode": "raw",
+    "jsonOutput": "{\n  \"订单\": [\n    {\n      \"来源行\": 1,\n      \"单号\": \"007\",\n      \"花材\": \"向日葵\",\n      \"日期\": \"6月4日\",\n      \"数量\": 2,\n      \"单位\": \"束\"\n    },\n    {\n      \"来源行\": 2,\n      \"单号\": \"007\",\n      \"花材\": \"向日葵\",\n      \"日期\": \"6月4日\",\n      \"数量\": 2,\n      \"单位\": \"束\"\n    },\n    {\n      \"来源行\": 3,\n      \"单号\": \"007\",\n      \"花材\": \"向日葵\",\n      \"日期\": \"6月4日\",\n      \"数量\": 3,\n      \"单位\": \"束\"\n    },\n    {\n      \"来源行\": 4,\n      \"单号\": \"008\",\n      \"花材\": \"向日葵\",\n      \"日期\": \"6月4日\",\n      \"数量\": 1,\n      \"单位\": \"束\"\n    }\n  ]\n}",
+    "options": {}
+   },
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "id": "9f9a727c-0338-5f4a-a9e2-687c4c1e7f2d",
+   "name": "拆为两条",
+   "type": "n8n-nodes-base.splitOut",
+   "typeVersion": 1,
+   "parameters": {
+    "fieldToSplitOut": "订单",
+    "options": {}
+   },
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "id": "ee978faf-6b4b-5074-b98a-315dc650c6b2",
+   "name": "放进一个列表",
+   "type": "n8n-nodes-base.aggregate",
+   "typeVersion": 1,
+   "parameters": {
+    "aggregate": "aggregateAllItemData",
+    "destinationFieldName": "data",
+    "options": {}
+   },
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "id": "e89af084-ffe3-52cb-aaf1-3e6b895b15e7",
+   "name": "店员核对",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "parameters": {
+    "includeOtherFields": true,
+    "assignments": {
+     "assignments": [
+      {
+       "id": "9c48e786-3669-5395-b0e1-d287db864ef6",
+       "name": "店员确认007束数",
+       "type": "string",
+       "value": ""
+      }
+     ]
+    },
+    "options": {}
+   },
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "id": "dba9ce6c-ae0f-55d5-a156-0099c00e219f",
+   "name": "查看核对结果",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    1100,
+    0
+   ],
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "5530cffc-1fd9-58ea-88ca-78fd05dcb023",
+       "name": "原始记录数",
+       "value": "={{ $json.data.length }}",
+       "type": "number"
+      },
+      {
+       "id": "036635a1-fcdb-516c-b3e3-43665641acc2",
+       "name": "直接相加会得到",
+       "value": "={{ $json.data.reduce((s,x)=>s+x.数量,0) }}",
+       "type": "number"
+      },
+      {
+       "id": "f90e5fa6-289d-5fda-b48b-86c7d054cda4",
+       "name": "007号的数量版本",
+       "value": "={{ $json.data.filter(x=>x.单号===\"007\").map(x=>x.数量).join(\"、\") }}",
+       "type": "string"
+      },
+      {
+       "id": "d86298d1-d4e5-52f0-a210-0f6ad250660c",
+       "name": "待核对",
+       "value": "={{ [\"2\",\"3\"].includes($json[\"店员确认007束数\"]) ? \"007 已由店员确认\" : \"007 存在改量，核对后再算\" }}",
+       "type": "string"
+      },
+      {
+       "id": "c49b2185-f722-51bc-9ca7-a50841fe3fc8",
+       "name": "可先备的数量",
+       "value": "={{ ([\"2\",\"3\"].includes($json[\"店员确认007束数\"]) ? Number($json[\"店员确认007束数\"]) : 0) + $json.data.find(x=>x.单号===\"008\").数量 }}",
+       "type": "number"
+      }
+     ]
+    },
+    "options": {}
+   }
+  }
+ ],
+ "connections": {
+  "点击开始": {
+   "main": [
+    [
+     {
+      "node": "四行花单",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "拆为两条": {
+   "main": [
+    [
+     {
+      "node": "放进一个列表",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "放进一个列表": {
+   "main": [
+    [
+     {
+      "node": "店员核对",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "店员核对": {
+   "main": [
+    [
+     {
+      "node": "查看核对结果",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "四行花单": {
+   "main": [
+    [
+     {
+      "node": "拆为两条",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

@@ -1,0 +1,146 @@
+{
+ "name": "老程讲 AI · 两张花单的两种算法",
+ "active": false,
+ "nodes": [
+  {
+   "id": "6a34d34e-1c37-563f-8cd6-b96f10e4ebfe",
+   "name": "点击开始",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "parameters": {},
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "2b304f88-f66e-573f-86c4-ade651bc998b",
+   "name": "两张花单",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "parameters": {
+    "mode": "raw",
+    "jsonOutput": "{\n  \"订单\": [\n    {\n      \"单号\": \"007\",\n      \"取花日\": \"06-04\",\n      \"花材\": \"向日葵\",\n      \"数量\": \"2\",\n      \"单位\": \"束\"\n    },\n    {\n      \"单号\": \"008\",\n      \"取花日\": \"06-04\",\n      \"花材\": \"向日葵\",\n      \"数量\": \"3\",\n      \"单位\": \"束\"\n    }\n  ]\n}",
+    "options": {}
+   },
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "id": "97e9bc0b-edde-5690-9f1c-275f54f5b379",
+   "name": "拆为两条",
+   "type": "n8n-nodes-base.splitOut",
+   "typeVersion": 1,
+   "parameters": {
+    "fieldToSplitOut": "订单",
+    "options": {}
+   },
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "id": "0e4a37ec-8b05-51f0-86a3-93b5b92cd95b",
+   "name": "放进一个列表",
+   "type": "n8n-nodes-base.aggregate",
+   "typeVersion": 1,
+   "parameters": {
+    "aggregate": "aggregateAllItemData",
+    "destinationFieldName": "data",
+    "options": {}
+   },
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "id": "d81d38f3-198d-5d9b-896c-a34a02fc8985",
+   "name": "比一比两种算法",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "9409a706-7799-599d-96d0-6a2b8d1e9dd8",
+       "name": "收到的单数",
+       "value": "={{ $json.data.length }}",
+       "type": "number"
+      },
+      {
+       "id": "fd3abf56-1267-5d51-a9f8-d31dc87143e6",
+       "name": "按文字拼接",
+       "value": "={{ String($json.data[0].数量) + String($json.data[1].数量) }}",
+       "type": "string"
+      },
+      {
+       "id": "ba4bb7a0-aefe-5a6c-955c-7329fdeec38b",
+       "name": "同单位求和",
+       "value": "={{ ($json.data.length === 2 && $json.data[0].单位 === \"束\" && $json.data[1].单位 === \"束\" && $json.data[0].花材 === $json.data[1].花材 && $json.data[0].取花日 === $json.data[1].取花日 && $json.data[0].单号 !== $json.data[1].单号 && /^[1-9][0-9]{0,5}$/.test(String($json.data[0].数量)) && /^[1-9][0-9]{0,5}$/.test(String($json.data[1].数量))) ? String(Number($json.data[0].数量) + Number($json.data[1].数量)) + ' 束' : '暂停，核对原单' }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "position": [
+    880,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "点击开始": {
+   "main": [
+    [
+     {
+      "node": "两张花单",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "两张花单": {
+   "main": [
+    [
+     {
+      "node": "拆为两条",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "拆为两条": {
+   "main": [
+    [
+     {
+      "node": "放进一个列表",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "放进一个列表": {
+   "main": [
+    [
+     {
+      "node": "比一比两种算法",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

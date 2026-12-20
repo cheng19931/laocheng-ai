@@ -1,0 +1,20 @@
+﻿老程讲 AI    第 55 集    跟 AI 练换座英语，听错了怎么接着说？
+
+给陪练的要求
+你来扮演乘务员，每轮只说一句英文。等我回答，再继续。不要替我回答。练完只指出一处误会。
+
+乘客卡
+第一轮　想坐窗边。听到 “Would you like an aisle seat?” 后说出自己的要求。
+第二轮　对方指着前排。用一个问题确认它靠窗。
+第三轮　听到 “All the window seats are taken.” 决定接下来怎么办。
+换题　你想坐过道，对方给你靠窗座。礼貌地再说一次。
+
+—— 开口后再读 ——
+A window seat, please.
+Is that a window seat?
+I’ll keep my seat, then. Thank you.
+Could I have an aisle seat instead?
+如果没听懂，可以说 “Could you say that again?”
+
+给 AI 的练习要求
+扮演列车工作人员，和我用英语练换座。每次等我回答后再继续，结束后告诉我哪句没说清楚。

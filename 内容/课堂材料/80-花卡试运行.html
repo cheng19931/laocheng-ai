@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>老程讲 AI · 第 80 集 · 花卡试运行</title><style>*{box-sizing:border-box}body{margin:0;color:#113b3c;font:17px/1.7 system-ui,"PingFang SC",sans-serif;background:#fffbf1}main{margin:auto;padding:clamp(20px,5vw,52px) 20px;max-width:800px}header{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:#106259;border-bottom:2px solid #bed8cd;padding:0 0 12px}h1{font-size:clamp(24px,4vw,34px);margin-bottom:4px}h2{font-size:21px}p{margin:.75em 0}section{background:white;padding:clamp(14px,3vw,26px);border:1px solid #ceded9;border-radius:20px;margin:18px 0}button,input,select{font:inherit;padding:8px 14px;border-radius:12px;border:1px solid #b7d4cd;color:#104540;background:#e8f7ef;margin:4px 4px 4px 0;max-width:100%}button{cursor:pointer}button[aria-pressed=true],button:hover{color:white;background:#076d5d}button:disabled{background:#ddd;color:#555;cursor:default}button#source{background:#1b5f9a;color:white}output,.show{display:block;padding:14px 18px;border-radius:13px;border-left:5px solid #f4b34f;background:#fff0c7;margin-top:12px}output:empty{display:none}strong{font-size:21px}footer{font-size:15px;color:#52726e}input{width:90px}label{display:inline-block;margin:6px 8px 6px 0}li{padding:5px}
+h1{line-height:1.35}.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.flow div{border-top:4px solid #128571;padding:10px;background:#fff9e6;border-radius:6px}#run{background:#106259;color:white}#run:hover{background:#063334}small{display:block;color:#49645e}dd{margin:6px 0;font-weight:650}dt{font-size:15px}output{white-space:pre-line}h3{margin:.3em 0}@media(max-width:620px){.flow{grid-template-columns:1fr}}</style>
+<main><header><b>老程讲 AI　/　第 80 集</b><span>离线模拟练习</span></header>
+<h1>把生日换成乔迁，卡片跟着变了吗？</h1><p>先试跑一次，再只换场合。这里使用预设的示例文案，不会连接扣子，也不会发送消息。</p>
+<section><h2>① 开始　填这次的资料</h2>
+<p>关系　<b>同事</b>　　上限　<b>12 字</b></p><label>场合　<select id="event"><option>生日</option><option>乔迁</option><option>开业</option></select></label>
+<button id="run">试运行</button><button id="clear">重来</button>
+<details><summary>换完场合，再试试故障排查</summary><label>模拟故障　<select id="bug"><option value="ok">正常连接</option><option value="wire">场合变量没接好</option><option value="fixed">把生日写死在要求里</option><option value="out">结束连到了开始</option></select></label><p>把场合选为乔迁，试一次故障。再切回正常连接，重新试跑。</p></details></section>
+<section aria-live="polite"><h2>② 写花卡　→　③ 交结果</h2><div class="flow"><div>开始填的是<dd id="before">等你试跑</dd></div><div>写卡步骤收到<dd id="middle">—</dd></div><div>店员最后拿到<dd id="after">—</dd></div></div><output id="why">点击试运行，看看每一步读到了什么。</output></section>
+<section><h2>前后对照</h2><ol id="history"></ol><small>只记录本次练习，关闭后清空。</small></section></main>
+<script>
+const el=k=>document.getElementById(k),example={生日:'生日快乐，工作顺心',乔迁:'乔迁之喜，新居如意',开业:'开业大吉，生意兴隆'}
+el('run').onclick=()=>{
+ const ev=el('event').value,bug=el('bug').value,got=bug==='wire'?'生日':ev,raw='同事 · '+ev+' · 12',res=bug==='out'?raw:example[bug==='fixed'?'生日':got]
+ el('before').textContent=raw;el('middle').textContent='同事 · '+got+' · 12';el('after').textContent=res
+ el('why').textContent=bug==='out'?'交出去的是资料。让结束步骤读取写卡步骤的正文。':ev==='生日'&&bug!=='ok'?'这次看起来正常。改成乔迁再试，才能看出问题。':bug==='wire'?'写卡步骤收到的还是生日，先把场合变量接到本次输入。':bug==='fixed'?'场合已经传对了，检查写作要求里有没有固定的生日例句。':'已交正文，和本次场合一致。'+(ev==='生日'?'接着只把场合换成乔迁，再试一次。':'再和上次结果对照一下。')
+ let li=document.createElement('li');li.textContent=ev+'　→　收到'+got+'　→　'+res;el('history').prepend(li)
+}
+el('clear').onclick=()=>{el('event').selectedIndex=el('bug').selectedIndex=0;el('before').textContent='等你试跑';el('middle').textContent=el('after').textContent='—';el('why').textContent='点击试运行，看看每一步读到了什么。';el('history').replaceChildren()}
+</script></html>

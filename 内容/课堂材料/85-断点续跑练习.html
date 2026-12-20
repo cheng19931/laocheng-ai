@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第十张写进去了吗？ · 老程讲 AI</title>
+<style>*{box-sizing:border-box}body{font:17px/1.72 -apple-system,'PingFang SC',sans-serif;color:#183c39;margin:0;background:#fbf8ec}main{max-width:760px;margin:4vh auto;padding:22px}h1{font-size:clamp(23px,5vw,36px);letter-spacing:-.04em;margin:12px 0}h2{font-size:20px;margin:26px 0 8px}header,small{color:#546d65}header{font-weight:700;color:#007664}label,button,select{font:inherit;cursor:pointer;color:#143e3b;background:#fff;border:1px solid #b1c9bd;border-radius:11px;margin:4px 6px 4px 0;padding:10px 14px;display:inline-block;max-width:100%}button:focus-visible{outline:3px solid #e19500}button:disabled{opacity:.46;cursor:default}button:hover:enabled,button.ok{background:#126654;color:white}b{color:#126654}output{display:block;background:#ffe7a5;border-radius:14px;padding:15px;margin:15px 0;color:#403229}input{accent-color:#116653;width:21px;height:21px;vertical-align:text-bottom}#board{background:white;padding:17px;border-radius:15px;margin-top:14px}#board b{font-size:21px}.row{display:flex;flex-wrap:wrap;gap:6px}.row span{font-variant-numeric:tabular-nums;padding:9px 6px;flex:1 1 94px;text-align:center;border-radius:10px;background:#ddefe6}.row .miss{background:#f5f3e9}.row .hot{background:#fcdfbb}summary{cursor:pointer;font-weight:bold}details{margin-top:20px}</style>
+<main><header>老程讲 AI　 /　 第 85 集　·　随堂实验</header><h1>第十张写进去了吗？</h1><p>要登记 12 张花单。第 1 到 9 张各一束，第 10 到 12 张分别是 2、3、1 束。登记第 10 张时断线，没有收到回话。先查备货表，再选接下来怎么做。</p><select id="kind" aria-label="练习情境" onchange="resetCase()"><option>第一次断线</option><option>换一份登记簿</option><option>数量对不上</option><option>表格打不开</option></select><button onclick="resetCase()">重来</button>
+<section id="board"><b id="sum"></b><div id="entries" class="row"></div></section>
+<button id="read" class="ok" onclick="inspect()">查备货表</button><h2>你的交接动作</h2><div id="pick"><button onclick="act(10)">从 10 补起</button><button onclick="act(11)">从 11 接着写</button><button onclick="act(0)">暂停核实</button></div>
+<output id="result" aria-live="polite"></output><button hidden id="rerun" onclick="again()">再送一遍同样的订单</button><hr style="border:0;border-top:1px solid #cad9d1;margin-top:32px"><small>离线练习 · 所有数据均为模拟，操作不影响学习台记录。</small></main><script>const $=id=>document.getElementById(id);
+
+let kind,rows,seen,complete
+const full=Array(9).fill(1).concat([2,3,1])
+function draw(){
+ $('sum').textContent=seen&&kind!==3?rows.length+' 笔 · '+rows.reduce((a,b)=>a+b,0)+' 束':seen?'暂时读不到备货表':'只看到运行记录'
+ $('entries').innerHTML=seen&&kind!==3?full.map((v,i)=>'<span class="'+(!rows[i]?'miss':i===9?'hot':'')+'">'+String(i+1).padStart(2,'0')+'　'+(rows[i]?rows[i]+' 束':'—')+'</span>').join(''):''
+ $('rerun').hidden=!complete;$('rerun').style.display=complete?'inline-block':'none'
+}
+function resetCase(){kind=$('kind').selectedIndex;rows=full.slice(0,kind===1?9:10);if(kind===2)rows[9]=3;seen=complete=false;$('result').textContent='未收到确认，能证明单子没写进去吗？';draw()}
+function inspect(){seen=true;draw();if(!complete)$('result').textContent='把实际留在表里的第 10 张，和原单的 2 束比一比。'}
+function act(n){
+ if(!seen)return $('result').textContent='先查表。没有回话可能是写好了没收到确认，也可能没写入。'
+ if(complete)return $('result').textContent='已经登记齐了，试试再送一次相同的单。'
+ if(n!==[11,10,0,0][kind])return $('result').textContent=kind===0?'表中已有第 10 张且数量相同，别重复写。':kind===1?'核实后发现第 10 张确实没有登记。':kind===2?'数量冲突，需要先查改量记录。':'写入结果未知，先找同事核对。'
+ if(n===0){$('result').textContent=kind===2?'对。同号不同数量，查改量记录再恢复。':'对。表格不可读，标记待核实，别盲目重试。';return}
+ rows.push(...full.slice(n-1));complete=true;draw();$('result').textContent='核对通过，12 个单号共 15 束。发周报之前还得查哪个版本已经发过。'
+}
+function again(){if(!complete)return;full.forEach((v,i)=>{if(rows[i]===undefined)rows[i]=v});draw();$('result').textContent='再次送入 12 张，按编号核对后新增 0 张，仍是 15 束。'}
+resetCase()</script></html>

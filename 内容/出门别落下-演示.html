@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>出门别落下 · 课堂演示</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{font:17px/1.6 system-ui;color:#183d36;background:#f5f5eb;padding:6vh 10px}main{background:white;border-radius:26px;margin:auto;max-width:510px;padding:6%;padding:clamp(20px,4vw,40px)}img{width:48px;vertical-align:middle;margin-right:10px}label{padding:15px 0;border-bottom:1px solid #e1eae3;display:flex;align-items:center;gap:12px}input{accent-color:#116d5b;width:21px;height:21px}button{font:inherit;background:#126451;color:white;border:none;padding:10px 15px;margin:22px 8px 0 0;border-radius:10px}button:disabled{background:#eee;color:#888}h1{font-size:30px}b{color:#19654f}p,small{font-size:14px;color:#50645e}</style>
+<main><small><img src="西瓜.svg" alt="西瓜">课堂演示　·　版本 1.2</small><h1>出门别落下</h1><b id="msg" role="status"></b><div id="list"></div><button id="undo">撤销一步</button><button id="clear">全部标为未带</button><p id="foot">仅在这个浏览器保存。可刷新试试。此页独立于课内清单，关闭后回到第 106 集填写观察。</p></main>
+<script>
+const id='cheng-demo-bag-v12',el=k=>document.getElementById(k);let b=[false,false,false,false],last
+try{let v=JSON.parse(localStorage.getItem(id));if(Array.isArray(v)&&v.length===4)b=v.map(Boolean)}catch{}
+function render(){el('list').innerHTML=['今天下雨','钥匙','手机','雨伞'].slice(0,b[0]?4:3).map((l,n)=>'<label><input type="checkbox" onchange="toggle('+n+')" '+(b[n]?'checked':'')+'>'+l+'</label>').join('');let left=b.slice(1,b[0]?4:3).filter(v=>!v).length;el('msg').textContent=left?'还差 '+left+' 件':'已带齐';el('undo').disabled=!last;try{localStorage.setItem(id,JSON.stringify(b))}catch{el('foot').textContent='当前浏览器不支持保存，刷新后将还原。'}}
+function toggle(n){last=[...b];b[n]=!b[n];if(!b[0])b[3]=false;render()}
+el('undo').onclick=()=>{if(last){b=last;last=null;render()}};el('clear').onclick=()=>{last=[...b];b=[b[0],false,false,false];render()};render()
+</script></html>

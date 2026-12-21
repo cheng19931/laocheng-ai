@@ -264,7 +264,72 @@ const KEY='lc-learner-v1'
 const blank=()=>({v:1,last:null,active:'start',seen:{},answers:{},mistakes:{},tasks:{},port:{},experiments:{},prefs:{speed:1,auto:false}})
 let db=blank(),storageOK=true,blockSave=false,toastTimer,screen='',viewId=0,viewArg='',viewRoute='',mediaEnd=null,filterTag='pending',rerun='',pageFilter={},tab='time'
 function warn(){let e=$('warning');e.hidden=storageOK;e.textContent=blockSave?'读不到原有的学员记录，为保护记录已停止写入。请先导出并检查备份。':'当前浏览器未能保存，离开前请到「学习备份」导出本次记录。'}
-function readDB(){try{const v=localStorage.getItem(KEY);if(v)db=validate(JSON.parse(v))}catch(e){storageOK=false;blockSave=!(e instanceof DOMException)}warn()}
+const originalKey=KEY+'-before-repair'
+function recoverRecords(source){
+ const clean=blank()
+ if(!source||typeof source!=='object')return clean
+ function accept(part){
+  try{return validate({...blank(),...part})}catch{return null}
+ }
+ const speed=Number(source.prefs?.speed)
+ if([.75,1,1.25,1.5,1.75,2].includes(speed))clean.prefs.speed=speed
+ if(typeof source.prefs?.auto==='boolean')clean.prefs.auto=source.prefs.auto
+ if(typeof source.active==='string'&&route(source.active))clean.active=source.active
+ const last=Number(source.last?.n)
+ if(nums.includes(last))clean.last={n:last,k:playlist(last,source.last.k).k}
+ if(source.recent){
+  const r=accept({recent:source.recent})
+  if(r?.recent)clean.recent=r.recent
+ }
+ for(const name of ['seen','answers','mistakes','tasks','port','experiments']){
+  const records=source[name]
+  if(!records||typeof records!=='object')continue
+  for(let [id,item] of Object.entries(records)){
+   if(!item||typeof item!=='object'||Array.isArray(item))continue
+   if(name==='seen'){
+    if(!/^\d{1,3}$/.test(id)||!nums.includes(+id))continue
+    id=String(+id)
+    const sec=Number(item.sec),done=item.done===true||item.done===1||item.done==='true'
+    item={sec:Number.isFinite(sec)&&sec>=0?Math.min(sec,ep(id).duration):0,done}
+   }
+   const valid=accept({[name]:{[id]:item}})
+   if(valid&&Object.prototype.hasOwnProperty.call(valid[name],id))clean[name][id]=item
+  }
+ }
+ return validate(clean)
+}
+function preserveOriginal(raw){
+ let id=originalKey
+ const first=localStorage.getItem(id)
+ if(first===raw)return
+ if(first!==null)id+='-'+Date.now()
+ localStorage.setItem(id,raw)
+ if(localStorage.getItem(id)!==raw)throw Error('backup failed')
+}
+function readDB(){
+ try{
+  const raw=localStorage.getItem(KEY)
+  if(raw!==null){
+   let source
+   try{source=JSON.parse(raw);db=validate(source)}
+   catch{
+    const repaired=recoverRecords(source)
+    preserveOriginal(raw)
+    db=repaired
+    localStorage.setItem(KEY,JSON.stringify(db))
+   }
+  }
+ }catch(e){storageOK=false;blockSave=true}
+ warn()
+}
+function recoveryLink(){
+ try{if(localStorage.getItem(originalKey)!==null)return B('downloadOriginal()','导出自动修复前的原始记录','link small')}catch{}
+ return ''
+}
+function downloadOriginal(){
+ const raw=localStorage.getItem(originalKey)
+ if(raw!==null)file(raw,'老程的AI修炼手册-修复前原始记录.json','application/json')
+}
 function save(){if(blockSave)return;try{localStorage.setItem(KEY,JSON.stringify(db));storageOK=true}catch{storageOK=false}warn()}
 function say(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2600)}
 function modal(s){const d=$('dialog');d.innerHTML=`<div class="dialogTop">${B("$('dialog').close()",ic('cross'),'icon','aria-label="关闭"')}</div>`+s;if(!d.open)d.showModal()}
@@ -1158,7 +1223,7 @@ function validate(d){
 }
 function backupPage(){
  return intro('本地保存','备份与恢复','记录保存在当前浏览器。换设备、切换站点或清理浏览器数据前，请先导出一份备份。')+
- `${summaryCard()}<div class="briefs two backups"><article class="panel">${badge(10)}<h2>导出学习记录</h2><p>包含观看进度和历史学习记录，不含视频和外部文件。请妥善保管。</p>${B('exportJSON()',ic('down')+'导出 JSON','btn primary')}</article>
+ `${summaryCard()}<div class="briefs two backups"><article class="panel">${badge(10)}<h2>导出学习记录</h2><p>包含观看进度和历史学习记录，不含视频和外部文件。请妥善保管。</p>${B('exportJSON()',ic('down')+'导出 JSON','btn primary')}${recoveryLink()}</article>
  <article class="panel">${badge(4)}<h2>从备份恢复</h2><p>只读取此学员版导出的 JSON。确认后会替换本机学员记录，恢复前会先下载当前备份。</p><label class="btn">${ic('save')}选择备份文件<input class="visually" type="file" accept=".json,application/json" onchange="restoreDB(this)"></label><p id="resultMsg" role="status"></p></article></div>${note('保护自己的记录','当前没有云端同步。请使用普通浏览窗口，在同一个标签页学习。公共设备或隐私窗口可能无法持久保存。')}`
 }
 function exportJSON(){let raw=JSON.stringify(db);if(blockSave){try{raw=localStorage.getItem(KEY)||raw}catch{}}

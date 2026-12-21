@@ -1130,6 +1130,19 @@ function validate(d){
  function walk(v,level=0){req(level<10);if(v===null||typeof v!=='object'){req(s(v)||typeof v==='boolean'||Number.isFinite(v)||v===null);return}
  for(const k of Object.keys(v)){req(!['__proto__','constructor','prototype'].includes(k)&&k.length<80);walk(v[k],level+1)}}
  walk(d);req(obj(d)&&d.v===1&&obj(d.prefs)&&[.75,1,1.25,1.5,1.75,2].includes(d.prefs.speed)&&typeof d.prefs.auto==='boolean')
+ // Keep retired lessons in exports without counting them towards the active course.
+ const extra=n=>[108,109,110].includes(Number(n))
+ const retired={}
+ for(const key of ['seen','answers','mistakes','tasks','port','experiments']){
+  if(!obj(d[key]))continue
+  for(const [id,item] of Object.entries(d[key])){
+   const hide=key==='tasks'?id==='14':key==='port'?extra(item?.n):extra(id.split('-')[0])
+   if(hide){(retired[key]??={})[id]=item;delete d[key][id]}
+  }
+ }
+ if(extra(d.last?.n)){retired.last=d.last;d.last=null}
+ if(/^(challenge\/14$|quiz\/(108|109|110)\/)/.test(d.recent?.link)){retired.recent=d.recent;delete d.recent}
+ if(Object.keys(retired).length)d.retired110=retired
  if(d.recent)req(s(d.recent.label)&&s(d.recent.link)&&/^(mission|challenge\/(?:[1-9]|1[0-3])|quiz\/\d{1,3}\/[1-5]\/[a-z]+)$/.test(d.recent.link))
  req(route(d.active)&&(!d.last||route(d.last.k)?.ids.includes(d.last.n)))
  function group(name,re,test){req(obj(d[name]));for(let [k,t]of Object.entries(d[name]))req(re.test(k)&&obj(t)&&test(t,k))}

@@ -1,6 +1,6 @@
-# 老程的AI修炼手册｜110 集免费中文 AI 入门动画教程
+# 老程的AI修炼手册｜107 集免费中文 AI 入门动画教程
 
-**是老程没错** 出品，面向零基础学习者。14 章、110 集动画课、8 个加餐。每集都有可复制的提示词和互动演示，个人学习免费，无需注册。
+**是老程没错** 出品，面向零基础学习者。13 章、107 集动画课、8 个加餐。每集都有可复制的提示词和互动演示，个人学习免费，无需注册。
 
 [开始学习](https://cheng19931.github.io/laocheng-ai/) · [全部课程](https://cheng19931.github.io/laocheng-ai/#catalog) · [练习室](https://cheng19931.github.io/laocheng-ai/#lab) · [学习参考库](https://cheng19931.github.io/laocheng-ai/sources.html)
 
@@ -15,13 +15,12 @@
 | Dify、n8n 与工作流自动化 | [把订花留言整理成订单](https://cheng19931.github.io/laocheng-ai/#lab/81) |
 | AI 智能体（AI Agent） | [让两个助手分工复核菜单](https://cheng19931.github.io/laocheng-ai/#lab/92) |
 | AI 编程 | [制作一个可离线使用的出门清单](https://cheng19931.github.io/laocheng-ai/#lab/98) |
-| AI 商业实战 | [早餐摊试卖，从市场调研到盈亏测算](https://cheng19931.github.io/laocheng-ai/#chapter/14) |
 
 ## 如何练习
 
 在练习室调整条件、复制提示词，再到常用的 AI 工具中实操。站内互动使用课堂示例，不调用 AI。学习记录保存在当前浏览器。
 
-- [110 集学习清单](lessons.txt)
+- [107 集学习清单](lessons.txt)
 - [学员使用说明](guide.txt)
 - [版权与使用说明](NOTICE.txt)
 

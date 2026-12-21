@@ -1,5 +1,21 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>出门别落下 · 课堂演示</title><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>*{box-sizing:border-box}body{font:17px/1.6 system-ui;color:#183d36;background:#f5f5eb;padding:6vh 10px}main{background:white;border-radius:26px;margin:auto;max-width:510px;padding:6%;padding:clamp(20px,4vw,40px)}img{width:48px;vertical-align:middle;margin-right:10px}label{padding:15px 0;border-bottom:1px solid #e1eae3;display:flex;align-items:center;gap:12px}input{accent-color:#116d5b;width:21px;height:21px}button{font:inherit;background:#126451;color:white;border:none;padding:10px 15px;margin:22px 8px 0 0;border-radius:10px}button:disabled{background:#eee;color:#888}h1{font-size:30px}b{color:#19654f}p,small{font-size:14px;color:#50645e}</style>
+<style>*{box-sizing:border-box}body{font:17px/1.6 system-ui;color:#183d36;background:#f5f5eb;padding:6vh 10px}main{background:white;border-radius:26px;margin:auto;max-width:510px;padding:6%;padding:clamp(20px,4vw,40px)}img{width:48px;vertical-align:middle;margin-right:10px}label{padding:15px 0;border-bottom:1px solid #e1eae3;display:flex;align-items:center;gap:12px}input{accent-color:#116d5b;width:21px;height:21px}button{font:inherit;background:#126451;color:white;border:none;padding:10px 15px;margin:22px 8px 0 0;border-radius:10px}button:disabled{background:#eee;color:#888}h1{font-size:30px}b{color:#19654f}p,small{font-size:14px;color:#50645e}body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#f5f5f7;color:#19191c}
+main header,main footer{color:#616573;border-color:#e2e5eb}
+main section,main article{background:white;border-color:#e5e6eb;border-radius:22px}
+button,select,input{background:white;color:#0066cc;border-color:#d6e0ed}
+button{border-radius:28px}
+button:not(:disabled):hover,button[aria-pressed=true]{color:white;background:#0071e3}
+main .show{background:#eaf3ff;border-color:#0071e3;color:#152a45}
+.night body{background:#111215;color:#f6f6f8}
+.night main :is(section,article){background:#202127;border-color:#353740}
+.night main :is(header,footer,p,label){color:#bfc9dc}
+main button.ok,main button.source{background:#0071e3;color:white}
+main b,main a,main .kicker{color:#0066cc}
+main input{accent-color:#0071e3}
+.night main :is(b,a,.kicker){color:#80bcff}
+.night main :is(section,article,header,footer,div,output,p,label,li,td,th,fieldset):not([hidden]){color:#e4e8f0;background-color:#202127;border-color:#404552}
+.night main :is(input,select,button:not(.ok,.source,[aria-pressed=true])){background:#303541;color:#dce9ff}
+</style><script>try{if(localStorage.getItem('lc-appearance')==='night')document.documentElement.classList.add('night')}catch{}</script>
 <main><small><img src="西瓜.svg" alt="西瓜">课堂演示　·　版本 1.2</small><h1>出门别落下</h1><b id="msg" role="status"></b><div id="list"></div><button id="undo">撤销一步</button><button id="clear">全部标为未带</button><p id="foot">仅在这个浏览器保存。可刷新试试。此页独立于课内清单，关闭后回到第 106 集填写观察。</p></main>
 <script>
 const id='cheng-demo-bag-v12',el=k=>document.getElementById(k);let b=[false,false,false,false],last

@@ -2,7 +2,7 @@
 
 **是老程没错** 出品，面向零基础学习者。13 章、107 集动画课、8 个加餐。每集都有可复制的提示词和互动演示，个人学习免费，无需注册。
 
-[开始学习](https://cheng19931.github.io/laocheng-ai/) · [全部课程](https://cheng19931.github.io/laocheng-ai/#catalog) · [练习室](https://cheng19931.github.io/laocheng-ai/#lab) · [课程参考来源](https://cheng19931.github.io/laocheng-ai/sources.html)
+[开始学习](https://cheng19931.github.io/laocheng-ai/) · [全部课程](https://cheng19931.github.io/laocheng-ai/#catalog) · [练习室](https://cheng19931.github.io/laocheng-ai/#lab) · [学习参考库](https://cheng19931.github.io/laocheng-ai/sources.html)
 
 ## 想用 AI 做什么？
 
